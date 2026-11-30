@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pubquiz Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d9730d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pubquiz">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{
+  --bg:#f5f2ea;--surface:#fffdf8;--surface2:#efeae0;--text:#1f1c16;--muted:#6f685b;--border:#e2dccf;
+  --accent:#d9730d;--accent-ink:#fff;--accent-soft:#fbe7d0;--ok:#2b8a3e;--ok-soft:#dcf2e0;--bad:#c92a2a;--bad-soft:#fbe0e0;
+  --warn:#c08a00;--shadow:0 1px 2px rgba(40,30,10,.06),0 4px 16px rgba(40,30,10,.06);--r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121418;--surface:#1b1e24;--surface2:#242831;--text:#eceae4;--muted:#9c988e;--border:#2f343e;
+  --accent:#ff9a3c;--accent-ink:#1b1206;--accent-soft:#3a2a18;--ok:#5ad27a;--ok-soft:#1d3324;--bad:#ff6b6b;--bad-soft:#3a1f22;
+  --warn:#f2c14e;--shadow:0 1px 2px rgba(0,0,0,.3),0 4px 18px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#121418;--surface:#1b1e24;--surface2:#242831;--text:#eceae4;--muted:#9c988e;--border:#2f343e;
+  --accent:#ff9a3c;--accent-ink:#1b1206;--accent-soft:#3a2a18;--ok:#5ad27a;--ok-soft:#1d3324;--bad:#ff6b6b;--bad-soft:#3a1f22;
+  --warn:#f2c14e;--shadow:0 1px 2px rgba(0,0,0,.3),0 4px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{line-height:1.2;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:25;background:var(--bg)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:58px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;cursor:pointer;white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:16px}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs button{background:none;border:0;padding:8px 12px;border-radius:10px;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:center}
+nav.tabs button.on{background:var(--surface2);color:var(--text)}
+nav.tabs button:hover{color:var(--text)}
+.iconbtn{background:none;border:1px solid var(--border);width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+main{padding:22px 0 100px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.sec{margin-top:26px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sec-h h2{font-size:18px}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}
+.btn{border:1px solid var(--border);background:var(--surface);padding:10px 16px;border-radius:11px;font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:var(--surface2)}
+.btn.big{padding:14px 22px;font-size:16px;border-radius:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.link{background:none;border:0;color:var(--accent);font-weight:600;padding:0}
+/* hero */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.hello h1{font-size:26px;letter-spacing:-.01em}
+.hello p{margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.kpi{background:var(--surface2);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi span{font-size:12px;color:var(--muted)}
+.goal{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .lbl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:700;font-size:20px;line-height:1.1}
+.ring .lbl small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+/* quick */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.qcard{text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;min-height:128px;transition:transform .12s,border-color .12s}
+.qcard:hover{transform:translateY(-2px);border-color:var(--accent)}
+.qcard .ic{font-size:24px}
+.qcard b{font-size:15px}
+.qcard span{font-size:13px;color:var(--muted)}
+.qcard:disabled{opacity:.5;transform:none;border-color:var(--border)}
+.qcard.feature{background:linear-gradient(140deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#7a2e00));color:var(--accent-ink);border-color:transparent}
+.qcard.feature span{color:inherit;opacity:.85}
+/* category cards */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ccard{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.ccard:hover{border-color:var(--cc)}
+.ccard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc)}
+.ccard .t{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px}
+.ccard .t .e{font-size:18px}
+.ccard .nums{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.ccard .acc{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:7px;background:var(--surface2);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--cc,var(--accent))}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:650;padding:2px 8px;border-radius:20px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.tag.ok,.tag.d1{background:var(--ok-soft);color:var(--ok)}.tag.d2{background:var(--accent-soft);color:var(--accent)}.tag.d3{background:var(--bad-soft);color:var(--bad)}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.lvlb{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:12px 14px;text-align:left;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.lvlb:hover{border-color:var(--accent)}
+.lvlb .big{font-size:20px;font-weight:750;margin-left:auto;font-variant-numeric:tabular-nums}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.mid{background:var(--accent-soft);color:var(--accent)}
+/* lists */
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row .pct{font-weight:700;font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px}
+/* practice */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:30px;padding:7px 13px;display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.chip .n{font-size:11.5px;color:var(--muted);font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--border);background:var(--surface);padding:9px 14px;border-radius:11px;font-weight:600;font-size:14px;text-align:left}
+.seg button.on{border-color:var(--accent);background:var(--accent-soft)}
+.seg button small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.field{margin-bottom:20px}
+.field>label,.flabel{display:block;font-weight:700;margin-bottom:8px;font-size:14px}
+.startbar{position:sticky;bottom:12px;display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:8px}
+/* quiz */
+body.inquiz nav.tabs,body.inquiz #setBtn{display:none}
+.quiz{max-width:720px;margin:0 auto}
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.qtop .progress{flex:1}
+.qtop .count{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;white-space:nowrap}
+.qcardbig{padding:26px;position:relative}
+.qmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.dots{display:inline-flex;gap:3px;align-items:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--border)}
+.dots i.f{background:var(--accent)}
+.qtext{font-size:23px;font-weight:650;letter-spacing:-.01em;line-height:1.3;margin:4px 0 22px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--border);background:var(--surface);padding:13px 15px;border-radius:12px;font-size:16px;font-weight:550;transition:border-color .1s,background .1s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .key{width:26px;height:26px;border-radius:8px;background:var(--surface2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted);flex:none}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .key{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .key{background:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.openform{display:flex;gap:10px}
+.openform input{flex:1;min-width:0;border:1.5px solid var(--border);background:var(--surface);border-radius:12px;padding:13px 15px;font-size:17px;outline:none}
+.openform input:focus{border-color:var(--accent)}
+.fb{margin-top:18px;border-radius:12px;padding:14px 16px;border:1px solid var(--border);background:var(--surface2)}
+.fb.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.fb.bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.fb .verdict{font-weight:750;font-size:16px}
+.fb .ans{font-size:18px;font-weight:700;margin-top:2px}
+.fb .x{margin-top:8px;font-size:14px;color:var(--muted)}
+.fb .x b{color:var(--text)}
+.qactions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.flash{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.flash .reveal{font-size:24px;font-weight:750;text-align:center;padding:18px;border-radius:12px;background:var(--surface2)}
+.flash .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn.okb{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.badb{background:var(--bad);border-color:var(--bad);color:#fff}
+.timer{height:4px;background:var(--surface2);border-radius:4px;overflow:hidden;position:absolute;left:0;right:0;top:0;border-radius:var(--r) var(--r) 0 0}
+.timer i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
+.kbd{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:0 5px;margin-left:4px;font-weight:600}
+.round-card{text-align:center;padding:44px 24px}
+.round-card .em{font-size:60px;line-height:1;margin:14px 0}
+.round-card h2{font-size:28px}
+/* results */
+.score-big{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1}
+/* stats */
+.chartbox svg{width:100%;height:auto;display:block}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap}
+table.t td{padding:9px 6px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.t tr.sub td{font-size:13px;color:var(--muted);padding-top:6px;padding-bottom:6px;background:var(--surface2)}
+table.t .num{text-align:right;font-variant-numeric:tabular-nums}
+.minibar{width:90px;display:inline-block;vertical-align:middle}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* bank */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters input,.filters select,.form input,.form select,.form textarea{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:9px 11px;outline:none}
+.filters input{flex:1;min-width:180px}
+.filters input:focus,.form input:focus,.form textarea:focus{border-color:var(--accent)}
+details.qi{border-top:1px solid var(--border);padding:10px 2px}
+details.qi summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+details.qi summary::-webkit-details-marker{display:none}
+details.qi .qa{margin:8px 0 0 30px;font-size:14px}
+details.qi .qa .a{font-weight:700;font-size:15px}
+.box{display:inline-flex;gap:2px}
+.box i{width:5px;height:12px;border-radius:2px;background:var(--border)}
+.box i.f{background:var(--ok)}
+.form{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.form .full{grid-column:1/-1}
+.form label{font-size:12.5px;font-weight:650;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(10,8,4,.45);display:grid;place-items:center;padding:16px}
+.mbox{max-width:420px;width:100%}
+.mbox p{margin:0 0 16px;font-size:16px;font-weight:600}
+.mact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.sync.ok i{background:var(--ok)}.sync.busy i{background:var(--accent)}.sync.err i{background:var(--bad)}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:99;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+@media (max-width:900px){
+  .lvl{grid-template-columns:1fr}
+  .quick,.cats{grid-template-columns:repeat(2,1fr)}
+  .hero,.g2,.g3{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  header.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  header.top .wrap{height:54px}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--surface);border-top:1px solid var(--border);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30}
+  nav.tabs button{flex-direction:column;gap:1px;font-size:11px;padding:6px 8px}
+  nav.tabs button .ti{font-size:19px}
+  #setBtn{margin-left:auto}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .qtext{font-size:20px}
+  .qcardbig{padding:20px}
+  .form{grid-template-columns:1fr}
+  .hello h1{font-size:22px}
+  .cats{grid-template-columns:1fr 1fr}
+  .ccard .acc{font-size:19px}
+  .hide-m{display:none}
+  .startbar{bottom:76px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand" data-go="home"><span class="logo">?</span><span>Pubquiz Trainer</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-go="home"><span class="ti">🏠</span><span>Overzicht</span></button>
+    <button data-go="practice"><span class="ti">🎯</span><span>Oefenen</span></button>
+    <button data-go="stats"><span class="ti">📊</span><span>Inzicht</span></button>
+    <button data-go="bank"><span class="ti">🗂️</span><span>Vragen</span></button>
+  </nav>
+  <button class="iconbtn" id="setBtn" data-go="settings" title="Instellingen" aria-label="Instellingen">⚙︎</button>
+</div></header>
+<main><div class="wrap" id="main"></div></main>
+
+<script>
+window.PWA=true;
+"use strict";
+/* ============ DATA ============ */
+const CATS=[
+ {id:'topo',n:'Aardrijkskunde & Topo',s:'Topo',i:'🌍',col:'#1c7ed6'},
+ {id:'sport',n:'Sport',s:'Sport',i:'⚽',col:'#2f9e44'},
+ {id:'geschiedenis',n:'Geschiedenis',s:'Historie',i:'🏛️',col:'#b5651d'},
+ {id:'politiek',n:'Politiek & Wereld',s:'Politiek',i:'🗳️',col:'#5c7cfa'},
+ {id:'wetenschap',n:'Wetenschap & Techniek',s:'Wetensch.',i:'🔬',col:'#1098ad'},
+ {id:'natuur',n:'Natuur, Dieren & Mens',s:'Natuur',i:'🌿',col:'#74b816'},
+ {id:'muziek',n:'Muziek',s:'Muziek',i:'🎵',col:'#e64980'},
+ {id:'filmtv',n:'Film & TV',s:'Film/TV',i:'🎬',col:'#ae3ec9'},
+ {id:'kunst',n:'Kunst & Architectuur',s:'Kunst',i:'🎨',col:'#f76707'},
+ {id:'literatuur',n:'Literatuur & Strips',s:'Literatuur',i:'📚',col:'#7048e8'},
+ {id:'taal',n:'Taal & Woorden',s:'Taal',i:'🔤',col:'#0ca678'},
+ {id:'mythologie',n:'Mythologie & Religie',s:'Mythologie',i:'⚡',col:'#f59f00'},
+ {id:'nederland',n:'Nederland & België',s:'NL & BE',i:'🇳🇱',col:'#fd7e14'},
+ {id:'economie',n:'Economie & Merken',s:'Economie',i:'💶',col:'#868e96'},
+ {id:'eten',n:'Eten & Drinken',s:'Eten',i:'🍽️',col:'#d6336c'},
+ {id:'popcultuur',n:'Popcultuur & Games',s:'Popcultuur',i:'🎮',col:'#4263eb'},
+];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+let RAW=/*__QUESTIONS__*/[];
+
+/* ============ STATE ============ */
+const KEY='pubquiz-trainer.v1';
+function blank(){return{q:{},log:[],days:{},sessions:[],custom:[],settings:{mode:'mc',count:20,diff:'all',sel:'smart',timer:0,cats:[],goal:25,pqMode:'open'},theme:null}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);const b=blank();return Object.assign(b,o,{settings:Object.assign(b.settings,o.settings||{})})}}catch(e){}return blank()}
+let S=load();
+let saveWarned=false;function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned&&!SY.db){saveWarned=true;toast('Let op: voortgang kan in deze browser niet bewaard worden')}}if(typeof syncSoon==='function')syncSoon()}
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
+let BANK=[],BYID={};
+function buildBank(){BANK=[];BYID={};for(const q of RAW.concat(S.custom||[])){if(!CAT[q.c])continue;const id=q.id||(q.c+'_'+hash(q.q));if(BYID[id])continue;const o=Object.assign({},q,{id});BANK.push(o);BYID[id]=o}}
+buildBank();
+const EMPTY=Object.freeze({box:0,r:0,w:0,due:0,last:0});
+const st=id=>S.q[id]||EMPTY;
+const stm=id=>S.q[id]||(S.q[id]={box:0,r:0,w:0,due:0,last:0});
+const seen=q=>{const s=st(q.id);return s.r+s.w>0};
+const DAY=864e5;
+const dk=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ============ HELPERS ============ */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=v=>v==null?'–':Math.round(v*100)+'%';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function wsample(arr,n,wf){return arr.map(x=>({x,k:Math.pow(Math.random(),1/Math.max(1e-6,wf(x)))})).sort((a,b)=>b.k-a.k).slice(0,n).map(o=>o.x)}
+const nf=n=>n.toLocaleString('nl-NL');
+function ask(msg,ok='Ja',danger=false){return new Promise(res=>{const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="mbox card" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="mact"><button class="btn ghost" data-m="0">Annuleren</button><button class="btn ${danger?'danger':'primary'}" data-m="1">${esc(ok)}</button></div></div>`;document.body.appendChild(d);
+  const done=v=>{d.remove();document.removeEventListener('keydown',kh,true);res(v)};const kh=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();done(false)}else if(e.key==='Enter'){e.stopPropagation();e.preventDefault();done(true)}};
+  document.addEventListener('keydown',kh,true);d.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)done(b.dataset.m==='1');else if(e.target===d)done(false)});d.querySelector('[data-m="1"]').focus()})}
+let toastT;function toast(m){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),2600)}
+function accColor(a){if(a==null)return'var(--border)';if(a>=.8)return'var(--ok)';if(a>=.6)return'var(--accent)';return'var(--bad)'}
+function level(c){if(c.n<10)return'<span class="tag">Te weinig data</span>';if(c.acc>=.8)return'<span class="tag ok">Sterk</span>';if(c.acc>=.6)return'<span class="tag mid">Redelijk</span>';return'<span class="tag bad">Werkpunt</span>'}
+function dots(d){return`<span class="dots" title="Moeilijkheid ${d}/3">${[1,2,3].map(i=>`<i class="${i<=d?'f':''}"></i>`).join('')}</span>`}
+const DN=['','Makkelijk','Gemiddeld','Moeilijk'];
+function dtag(d){return`<span class="tag d${d}">${DN[d]}</span>`}
+function boxv(b){return`<span class="box" title="Leerniveau ${b}/5">${[1,2,3,4,5].map(i=>`<i class="${i<=b?'f':''}"></i>`).join('')}</span>`}
+
+/* answer checking for open questions */
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0133/g,'ij').replace(/[''`´]/g,'').replace(/&/g,' en ').replace(/[^a-z0-9 ]+/g,' ').replace(/\b(de|het|een|the|a|an|le|la|les|el|il|der|die|das)\b/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function matchOne(inp,ans){const a=norm(ans),g=norm(inp);if(!g||!a)return false;if(a===g)return true;
+  if(/^\d+$/.test(a.replace(/ /g,'')))return a.replace(/ /g,'')===g.replace(/ /g,'');
+  const tol=a.length<=4?0:a.length<=8?1:2;if(lev(a,g)<=tol)return true;
+  const aw=a.split(' ');if(aw.length>1){const last=aw[aw.length-1];if(last.length>=4&&lev(last,g)<=(last.length<=6?0:1))return true}
+  if(a.replace(/ /g,'')===g.replace(/ /g,''))return true;
+  return false}
+function checkOpen(inp,q){return[q.a].concat(q.alt||[]).some(x=>matchOne(inp,x))}
+
+/* ============ STATS ============ */
+function catStats(){const now=Date.now(),m={};
+  for(const c of CATS)m[c.id]={id:c.id,total:0,seen:0,r:0,w:0,boxSum:0,learned:0,due:0,subs:{},byD:{1:{total:0,r:0,w:0},2:{total:0,r:0,w:0},3:{total:0,r:0,w:0}}};
+  for(const q of BANK){const s=st(q.id);if(s.hidden)continue;const c=m[q.c];c.total++;
+    const bd=c.byD[q.d||2];if(bd){bd.total++;bd.r+=s.r;bd.w+=s.w}
+    const sk=q.s||'Overig';const sub=c.subs[sk]||(c.subs[sk]={name:sk,total:0,r:0,w:0,seen:0});sub.total++;
+    if(s.r+s.w>0){c.seen++;sub.seen++;c.r+=s.r;c.w+=s.w;sub.r+=s.r;sub.w+=s.w;if(s.due<=now)c.due++}
+    c.boxSum+=Math.min(s.box,5);if(s.box>=3)c.learned++}
+  for(const k in m){const c=m[k];c.n=c.r+c.w;c.acc=c.n?c.r/c.n:null;c.mastery=c.total?c.boxSum/(5*c.total):0;c.sm=(c.r+1)/(c.n+2);
+    for(const sk in c.subs){const s=c.subs[sk];s.n=s.r+s.w;s.acc=s.n?s.r/s.n:null}for(const d in c.byD){const b=c.byD[d];b.n=b.r+b.w;b.acc=b.n?b.r/b.n:null}}
+  return m}
+function totals(){let r=0,w=0,seenN=0,learned=0,due=0,box=0,tot=0;const now=Date.now();
+  for(const q of BANK){const s=st(q.id);if(s.hidden)continue;tot++;r+=s.r;w+=s.w;box+=Math.min(s.box,5);if(s.r+s.w>0){seenN++;if(s.due<=now)due++}if(s.box>=3)learned++}
+  return{r,w,n:r+w,acc:r+w?r/(r+w):null,seen:seenN,learned,due,total:tot,mastery:tot?box/(5*tot):0}}
+function levelStats(){const o={1:{r:0,n:0,total:0},2:{r:0,n:0,total:0},3:{r:0,n:0,total:0}};for(const q of BANK){const s=st(q.id);if(s.hidden)continue;const b=o[q.d||2];if(!b)continue;b.total++;b.r+=s.r;b.n+=s.r+s.w}for(const d in o)o[d].acc=o[d].n?o[d].r/o[d].n:null;return o}
+function targetLevel(){const L=levelStats();if(L[1].n<15||L[1].acc<.75)return 1;if(L[2].n<15||L[2].acc<.7)return 2;return 3}
+function streak(){let n=0,t=Date.now();if(!(S.days[dk(t)]?.n))t-=DAY;while(S.days[dk(t)]?.n){n++;t-=DAY}return n}
+function recentForm(cid,k=30){let r=0,n=0;for(let i=S.log.length-1;i>=0&&n<k;i--){const l=S.log[i];if(l.c===cid){n++;r+=l.ok}}return n?r/n:null}
+
+/* ============ SPACED REPETITION ============ */
+const IV=[0,1,3,7,16,35];
+function applySR(id,ok){const s=stm(id),now=Date.now(),first=s.r+s.w===0;s.mt=now;markQ(id);
+  if(ok){s.r++;s.box=Math.min(5,first?2:s.box+1);s.due=now+IV[s.box]*DAY-36e5}
+  else{s.w++;s.box=0;s.due=now+10*6e4}
+  s.last=now;s.lok=ok?1:0}
+
+/* ============ SELECTION ============ */
+function basePool(cfg){return BANK.filter(q=>cfg.cats.includes(q.c)&&!st(q.id).hidden&&(cfg.diff==='all'||q.d==+cfg.diff))}
+function selectQs(cfg,countOverride){const now=Date.now();let p=basePool(cfg);
+  const n=countOverride??(cfg.count==='all'?p.length:+cfg.count);
+  switch(cfg.sel){
+   case'new':return shuffle(p.filter(q=>!seen(q))).slice(0,n);
+   case'wrong':p=p.filter(q=>{const s=st(q.id);return s.w>0&&(s.lok===0||s.box<3)});return wsample(p,n,q=>{const s=st(q.id);return(s.w+1)/(s.r+1)});
+   case'due':return p.filter(q=>seen(q)&&st(q.id).due<=now).sort((a,b)=>st(a.id).due-st(b.id).due).slice(0,n);
+   case'fav':return shuffle(p.filter(q=>st(q.id).fav)).slice(0,n);
+   case'random':return shuffle(p).slice(0,n);
+   case'level':{const t=targetLevel();return wsample(p,n,q=>{const s=st(q.id);const dw=(q.d||2)===t?4:Math.abs((q.d||2)-t)===1?1:.25;const base=s.r+s.w===0?2:s.due<=now?3:.15*(6-s.box);return dw*base})}
+   case'weak':{const cs=catStats();return wsample(p,n,q=>{const s=st(q.id);const cw=Math.pow(1-cs[q.c].sm,2)+.03;const qw=s.r+s.w===0?1:(s.w+1)/(s.r+1)*(s.due<=now?1.5:.5);return cw*qw})}
+   default:return wsample(p,n,q=>{const s=st(q.id);if(s.r+s.w===0)return 2;if(s.due<=now)return 4+(s.w>s.r?2:0);return .15*(6-s.box)})
+  }}
+function poolCount(cfg){const now=Date.now(),p=basePool(cfg);switch(cfg.sel){
+  case'new':return p.filter(q=>!seen(q)).length;
+  case'wrong':return p.filter(q=>{const s=st(q.id);return s.w>0&&(s.lok===0||s.box<3)}).length;
+  case'due':return p.filter(q=>seen(q)&&st(q.id).due<=now).length;
+  case'fav':return p.filter(q=>st(q.id).fav).length;
+  default:return p.length}}
+const allCats=()=>CATS.map(c=>c.id);
+function cfgFromSettings(over={}){const s=S.settings;return Object.assign({mode:s.mode,count:s.count,diff:s.diff,sel:s.sel,timer:s.timer,cats:s.cats.length?s.cats.slice():allCats()},over)}
+
+/* ============ QUIZ ENGINE ============ */
+let view='home',Q=null,timerI=null;
+function startQuiz(cfg,opts={}){const list=opts.list||selectQs(cfg);
+  if(!list.length){toast('Geen vragen gevonden met deze instellingen');return}
+  Q={list,i:0,mode:cfg.mode,cfg,answers:[],rounds:opts.rounds||null,title:opts.title||'Oefensessie',start:Date.now(),phase:'q'};
+  prep();view='quiz';render();window.scrollTo(0,0)}
+function roundIdx(i){if(!Q.rounds)return-1;for(let k=Q.rounds.length-1;k>=0;k--)if(i>=Q.rounds[k].start)return k;return-1}
+function prep(){const q=Q.list[Q.i];let opts=null;
+  if(Q.mode==='mc'){let w=(q.w||[]).filter(x=>norm(x)!==norm(q.a));
+    if(w.length<3){const pool=shuffle(BANK.filter(o=>o.c===q.c&&o.id!==q.id&&norm(o.a)!==norm(q.a)).sort((a,b)=>(a.s===q.s?0:1)-(b.s===q.s?0:1)).slice(0,30)).map(o=>o.a);for(const a of pool){if(w.length>=3)break;if(!w.some(x=>norm(x)===norm(a)))w.push(a)}}
+    opts=shuffle([q.a].concat(w.slice(0,3)))}
+  Q.cur={q,opts,done:false,revealed:false,given:null,ok:null,chosen:-1,t0:Date.now()};
+  Q.phase=(Q.rounds&&Q.rounds.some(r=>r.start===Q.i))?'round':'q';
+  if(Q.phase==='q')startTimer()}
+function startTimer(){stopTimer();const sec=+Q.cfg.timer||0;if(!sec)return;Q.cur.tEnd=Date.now()+sec*1000;
+  timerI=setInterval(()=>{const left=Q.cur.tEnd-Date.now();const el=document.getElementById('tbar');if(el)el.style.width=Math.max(0,left/(sec*1000)*100)+'%';
+    if(left<=0){stopTimer();if(!Q.cur.done){if(Q.mode==='flash'&&!Q.cur.revealed){Q.cur.revealed=true;render()}else if(Q.mode!=='flash'){const inp=document.getElementById('openIn');const g=inp?inp.value:'';submit(Q.mode==='open'&&g?checkOpen(g,Q.cur.q):false,g||'⏱ tijd op')}}}},200)}
+function stopTimer(){if(timerI){clearInterval(timerI);timerI=null}}
+function submit(ok,given,chosen){const c=Q.cur;if(c.done)return;stopTimer();c.done=true;c.ok=ok;c.given=given;if(chosen!=null)c.chosen=chosen;
+  const prev=S.q[c.q.id]?Object.assign({},S.q[c.q.id]):null;applySR(c.q.id,ok);
+  S.log.push({t:Date.now(),id:c.q.id,c:c.q.c,ok:ok?1:0,m:Q.mode});if(S.log.length>30000)S.log.splice(0,S.log.length-30000);
+  const d=S.days[dk()]||(S.days[dk()]={n:0,ok:0});d.n++;if(ok)d.ok++;
+  Q.answers.push({id:c.q.id,ok,given});c.undo=prev;c.undoable=true;save();render()}
+function overrideOk(){const c=Q.cur;if(!c.done||c.ok||!c.undoable)return;
+  if(c.undo)S.q[c.q.id]=c.undo;else delete S.q[c.q.id];applySR(c.q.id,true);
+  S.log[S.log.length-1].ok=1;S.days[dk()].ok++;Q.answers[Q.answers.length-1].ok=true;c.ok=true;c.overridden=true;c.undoable=false;save();render()}
+function next(){if(!Q.cur.done)return;Q.i++;if(Q.i>=Q.list.length)return finish();prep();render()}
+function finish(){stopTimer();if(!Q.answers.length){Q=null;go('home');return}
+  const ok=Q.answers.filter(a=>a.ok).length;S.sessions.push({t:Date.now(),n:Q.answers.length,ok,mode:Q.mode,title:Q.title,cats:[...new Set(Q.answers.map(a=>BYID[a.id]?.c))]});
+  if(S.sessions.length>300)S.sessions.splice(0,S.sessions.length-300);save();view='results';render();window.scrollTo(0,0)}
+function startPubquiz(){const cs=catStats();const cats=shuffle(CATS.filter(c=>cs[c.id].total>=8)).slice(0,5);let list=[],rounds=[];
+  for(const c of cats){const qs=wsample(BANK.filter(q=>q.c===c.id&&!st(q.id).hidden),8,q=>{const s=st(q.id);return s.r+s.w===0?2:1+(s.w>s.r?1:0)}).sort((a,b)=>a.d-b.d);rounds.push({c:c.id,start:list.length,n:qs.length});list=list.concat(qs)}
+  startQuiz({mode:S.settings.pqMode||'open',cats:cats.map(c=>c.id),timer:0,sel:'smart',diff:'all'},{list,rounds,title:'Pubquiz-avond'})}
+
+/* ============ RENDER ============ */
+function go(v){if(view==='quiz'&&Q&&v!=='quiz'){stopTimer()}view=v;render();window.scrollTo(0,0)}
+function render(){document.body.classList.toggle('inquiz',view==='quiz');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===view));
+  const m=document.getElementById('main');
+  m.innerHTML=({home:vHome,practice:vPractice,stats:vStats,bank:vBank,settings:vSettings,quiz:vQuiz,results:vResults}[view]||vHome)();
+  if(view==='quiz'){const inp=document.getElementById('openIn');if(inp&&!Q.cur.done)inp.focus()}}
+
+function ringSVG(v,size=96,stroke=10,col='var(--accent)'){const r=(size-stroke)/2,c=2*Math.PI*r;return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,v))}"/></svg>`}
+
+function vHome(){const L=levelStats(),T=totals(),cs=catStats(),today=S.days[dk()]||{n:0,ok:0},goal=S.settings.goal||25,sk=streak();
+  const h=new Date().getHours();const greet=h<6?'Goedenacht':h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond';
+  const ranked=CATS.map(c=>cs[c.id]).filter(c=>c.n>=10).sort((a,b)=>b.acc-a.acc);
+  const strong=ranked.slice(0,Math.min(3,Math.ceil(ranked.length/2))),weak=ranked.slice(Math.max(strong.length,ranked.length-3)).reverse();
+  const subs=[];for(const c of CATS)for(const s of Object.values(cs[c.id].subs))if(s.n>=5)subs.push(Object.assign({c:c.id},s));
+  subs.sort((a,b)=>a.acc-b.acc);
+  const weakest=ranked.length?ranked[ranked.length-1]:null;
+  const unseenCats=CATS.filter(c=>cs[c.id].n===0);
+  let advice='';
+  if(!T.n)advice=`Begin met een <b>slimme mix</b> over alle categorieën: dan weet de app na een paar sessies precies waar je sterk en zwak in bent.`;
+  else if(T.due>=10)advice=`Er staan <b>${T.due} vragen</b> klaar om te herhalen. Herhalen op het juiste moment zorgt dat kennis echt blijft hangen.`;
+  else if(weakest&&weakest.acc<.65)advice=`Je grootste winst zit in <b>${CAT[weakest.id].i} ${CAT[weakest.id].n}</b> (${pct(weakest.acc)} goed). Tien vragen per dag maakt hier snel verschil.`;
+  else if(unseenCats.length)advice=`Je hebt nog niet geoefend met ${unseenCats.slice(0,3).map(c=>`<b>${c.i} ${c.n}</b>`).join(', ')}. Probeer die eens.`;
+  else advice=`Je doet het goed! Probeer een <b>pubquiz-avond</b> met open vragen, net als in het echt.`;
+  return`
+  <section class="hero">
+    <div class="card hello">
+      <h1>${greet}, quizzer 👋</h1>
+      <p class="muted">${advice}</p>
+      <div class="kpis">
+        <div class="kpi"><b>${nf(T.n)}</b><span>vragen beantwoord</span></div>
+        <div class="kpi"><b>${pct(T.acc)}</b><span>goed gemiddeld</span></div>
+        <div class="kpi"><b>${nf(T.learned)}</b><span>geleerd van ${nf(T.total)}</span></div>
+        <div class="kpi"><b>${sk}${sk?' 🔥':''}</b><span>dagen op rij</span></div>
+      </div>
+    </div>
+    <div class="card goal">
+      <div class="ring">${ringSVG(today.n/goal,96,10,today.n>=goal?'var(--ok)':'var(--accent)')}<div class="lbl"><div>${today.n}<small>van ${goal}</small></div></div></div>
+      <div><h3>Dagdoel</h3><p class="muted small" style="margin:4px 0 10px">${today.n>=goal?'Gehaald! Alles wat je nu nog doet is bonus.':`Nog ${goal-today.n} vragen te gaan vandaag.`}${today.n?` Vandaag ${pct(today.ok/today.n)} goed.`:''}</p>
+      <div class="small muted">Totale beheersing</div><div class="bar" style="margin-top:4px"><i style="width:${(T.mastery*100).toFixed(1)}%"></i></div><div class="tiny muted" style="margin-top:3px">${(T.mastery*100).toFixed(1)}% van de vragenbank in je lange-termijngeheugen</div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="quick">
+      <button class="qcard feature" data-act="qs" data-k="smart"><span class="ic">✨</span><b>Slimme mix</b><span>${S.settings.count} vragen uit alle categorieën: nieuw, herhaling en fouten door elkaar</span></button>
+      <button class="qcard" data-act="qs" data-k="weak"><span class="ic">🎯</span><b>Zwakke plekken</b><span>Meer vragen uit de categorieën waar je het minst scoort</span></button>
+      <button class="qcard" data-act="qs" data-k="due" ${T.due?'':'disabled'}><span class="ic">🔁</span><b>Herhalen${T.due?` (${T.due})`:''}</b><span>${T.due?'Vragen die nu toe zijn aan herhaling':'Niets te herhalen. Kom later terug.'}</span></button>
+      <button class="qcard" data-act="pubquiz"><span class="ic">🍻</span><b>Pubquiz-avond</b><span>5 rondes van 8 open vragen, elke ronde een andere categorie</span></button>
+    </div>
+    <div class="lvl">${[1,2,3].map(d=>{const b=L[d];return`<button class="lvlb" data-act="lvl" data-d="${d}"><span style="font-size:22px">${['','🟢','🟠','🔴'][d]}</span><span><b>${DN[d]}e ronde</b><br><span class="tiny muted">${nf(b.total)} vragen · ${b.n?nf(b.n)+' beantwoord':'nog niet geoefend'}</span></span><span class="big" style="color:${b.n?accColor(b.acc):'var(--muted)'}">${pct(b.acc)}</span></button>`}).join('')}</div>
+  </section>
+
+  <section class="sec grid g2">
+    <div class="card"><div class="sec-h"><h2>💪 Hier ben je sterk in</h2></div>${strong.length?`<div class="rows">${strong.map(c=>catRow(c)).join('')}</div>`:`<div class="empty small">Beantwoord minstens 10 vragen in een categorie om je sterke punten te zien.</div>`}</div>
+    <div class="card"><div class="sec-h"><h2>📈 Hier valt winst te halen</h2></div>${ranked.length>=2?`<div class="rows">${weak.map(c=>catRow(c,true)).join('')}</div>`:`<div class="empty small">Speel in minstens twee categorieën, dan zie je hier je werkpunten.</div>`}
+      ${subs.length?`<div class="small muted" style="margin-top:12px">Lastigste onderwerpen: ${subs.slice(0,4).map(s=>`<button class="link" data-act="subq" data-c="${s.c}" data-s="${esc(s.name)}">${esc(s.name)}</button> <span class="tiny">(${pct(s.acc)})</span>`).join(' · ')}</div>`:''}</div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>Categorieën</h2><span class="small muted">Tik om direct te oefenen · ${nf(T.total)} vragen</span></div>
+    <div class="cats">${CATS.map(c=>{const s=cs[c.id];return`<button class="ccard" style="--cc:${c.col}" data-act="catq" data-c="${c.id}">
+      <div class="t"><span class="e">${c.i}</span><span class="ell">${c.n}</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px"><span class="acc" style="color:${s.n?accColor(s.acc):'var(--muted)'}">${s.n?pct(s.acc):'–'}</span>${level(s)}</div>
+      <div class="bar"><i style="width:${(s.mastery*100).toFixed(1)}%"></i></div>
+      <div class="nums"><span>${s.seen}/${s.total} gezien</span><span>${Math.round(s.mastery*100)}% beheerst</span></div></button>`}).join('')}</div>
+  </section>`}
+function catRow(c,practice){const k=CAT[c.id];return`<div class="row"><span style="font-size:20px">${k.i}</span><div class="grow"><div class="ell" style="font-weight:600">${k.n}</div><div class="bar" style="--cc:${accColor(c.acc)};margin-top:5px"><i style="width:${c.acc*100}%"></i></div></div><span class="pct" style="color:${accColor(c.acc)}">${pct(c.acc)}</span>${practice?`<button class="btn" style="padding:6px 10px" data-act="weakcat" data-c="${c.id}">Train</button>`:''}</div>`}
+
+function vPractice(){const s=S.settings,cs=catStats(),sel=s.cats.length?s.cats:allCats();const cfg=cfgFromSettings();const avail=poolCount(cfg);
+  const segBtn=(k,v,l,sub)=>`<button class="${String(s[k])===String(v)?'on':''}" data-act="set" data-k="${k}" data-v="${v}">${l}${sub?`<small>${sub}</small>`:''}</button>`;
+  const n=s.count==='all'?avail:Math.min(+s.count,avail);const dc=[0,0,0,0];for(const q of basePool(Object.assign({},cfg,{diff:'all'}))){dc[0]++;dc[q.d||2]++}
+  return`<div class="sec-h"><h2 style="font-size:24px">Oefensessie samenstellen</h2></div>
+  <div class="card">
+    <div class="field"><div class="flabel" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>Categorieën <span class="muted small">(${sel.length} gekozen)</span></span>
+      <span style="display:flex;gap:12px"><button class="link" data-act="cats" data-v="all">Alles</button><button class="link" data-act="cats" data-v="none">Niets</button><button class="link" data-act="cats" data-v="weak">Zwakste 3</button><button class="link" data-act="cats" data-v="unseen">Minst geoefend</button></span></div>
+      <div class="chips">${CATS.map(c=>{const st_=cs[c.id];return`<button class="chip ${sel.includes(c.id)&&s.cats.length?'on':''}" data-act="tcat" data-c="${c.id}">${c.i} ${c.n} <span class="n">${st_.n?pct(st_.acc):st_.total}</span></button>`}).join('')}</div>
+      ${!s.cats.length?'<div class="tiny muted" style="margin-top:6px">Niets aangevinkt = alle categorieën.</div>':''}</div>
+    <div class="field"><label>Vraagvorm</label><div class="seg">${segBtn('mode','mc','Meerkeuze','4 opties, snel tempo')}${segBtn('mode','open','Open antwoord','Zelf typen, net als de pubquiz')}${segBtn('mode','flash','Flitskaart','Bedenk het, check en wees eerlijk')}</div></div>
+    <div class="field"><label>Welke vragen</label><div class="seg">${segBtn('sel','smart','✨ Slim','Aanbevolen')}${segBtn('sel','level','📈 Op mijn niveau','Nu vooral '+DN[targetLevel()].toLowerCase())}${segBtn('sel','weak','🎯 Zwakke plekken')}${segBtn('sel','new','🆕 Alleen nieuwe')}${segBtn('sel','wrong','❌ Eerder fout')}${segBtn('sel','due','🔁 Herhaling')}${segBtn('sel','fav','⭐ Favorieten')}${segBtn('sel','random','🎲 Willekeurig')}</div></div>
+    <div class="field"><label>Moeilijkheid</label><div class="seg">${segBtn('diff','all','Alle',nf(dc[0]))}${segBtn('diff',1,'🟢 Makkelijk',nf(dc[1]))}${segBtn('diff',2,'🟠 Gemiddeld',nf(dc[2]))}${segBtn('diff',3,'🔴 Moeilijk',nf(dc[3]))}</div></div>
+    <div class="grid g2">
+      <div class="field"><label>Aantal vragen</label><div class="seg">${[10,20,30,50].map(v=>segBtn('count',v,v)).join('')}${segBtn('count','all','Alle')}</div></div>
+      <div class="field"><label>Tijdslimiet per vraag</label><div class="seg">${segBtn('timer',0,'Geen')}${segBtn('timer',10,'10 s')}${segBtn('timer',20,'20 s')}${segBtn('timer',30,'30 s')}</div></div>
+    </div>
+  </div>
+  <div class="startbar card"><div><b>${nf(n)} vragen</b> <span class="muted small">· ${nf(avail)} beschikbaar met deze filters</span></div><button class="btn primary big" data-act="start" ${n?'':'disabled'}>Start ▶</button></div>`}
+
+function vQuiz(){const c=Q.cur,q=c.q,k=CAT[q.c],s=st(q.id),total=Q.list.length,score=Q.answers.filter(a=>a.ok).length;
+  const ri=roundIdx(Q.i);
+  if(Q.phase==='round'){const r=Q.rounds[ri];let prev='';if(ri>0){const pr=Q.rounds[ri-1];const pa=Q.answers.slice(pr.start,pr.start+pr.n);prev=`<p class="muted">Ronde ${ri}: <b>${pa.filter(a=>a.ok).length}/${pa.length}</b> goed · totaal ${score}/${Q.answers.length}</p>`}
+    return`<div class="quiz"><div class="card round-card">${prev}<div class="tag mid">Ronde ${ri+1} van ${Q.rounds.length}</div><div class="em">${CAT[r.c].i}</div><h2>${CAT[r.c].n}</h2><p class="muted">${r.n} vragen, van makkelijk naar moeilijk · ${Q.mode==='open'?'open antwoord':Q.mode==='mc'?'meerkeuze':'flitskaart'}</p><div style="display:flex;gap:10px;justify-content:center;margin-top:18px"><button class="btn ghost" data-act="stop">Stoppen</button><button class="btn primary big" data-act="beginRound">Start ronde <span class="kbd">⏎</span></button></div></div></div>`}
+  let body='';
+  if(Q.mode==='mc'){body=`<div class="opts">${c.opts.map((o,i)=>{let cl='';if(c.done){if(norm(o)===norm(q.a))cl='right';else if(i===c.chosen)cl='wrong';else cl='dim'}return`<button class="opt ${cl}" data-act="mc" data-i="${i}" ${c.done?'disabled':''}><span class="key">${i+1}</span><span>${esc(o)}</span></button>`}).join('')}</div>`}
+  else if(Q.mode==='open'){body=c.done?'':`<form class="openform" data-form="open"><input id="openIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Typ je antwoord…" enterkeyhint="done"><button class="btn primary">Check</button></form><div style="margin-top:10px"><button class="btn ghost" data-act="skip">Weet ik niet <span class="kbd">Esc</span></button></div>`}
+  else{body=`<div class="flash">${!c.revealed?`<button class="btn primary big" data-act="reveal">Toon antwoord <span class="kbd" style="color:inherit;border-color:currentColor">spatie</span></button>`:`<div class="reveal">${esc(q.a)}</div>${c.done?'':`<div class="two"><button class="btn big okb" data-act="fc" data-v="1">✓ Wist ik <span class="kbd" style="color:#fff;border-color:#fff8">1</span></button><button class="btn big badb" data-act="fc" data-v="0">✗ Wist ik niet <span class="kbd" style="color:#fff;border-color:#fff8">2</span></button></div>`}`}</div>`}
+  let fb='';
+  if(c.done){const alts=(q.alt||[]).length?`<div class="tiny muted">Ook goed: ${q.alt.map(esc).join(', ')}</div>`:'';
+    if(c.ok)fb=`<div class="fb ok"><div class="verdict">✓ ${c.overridden?'Goed gerekend':pick(['Goed!','Juist!','Lekker!','Correct!','Top!'])}</div>${Q.mode==='open'&&norm(c.given)!==norm(q.a)?`<div class="ans">${esc(q.a)}</div>`:''}${q.x?`<div class="x">💡 ${esc(q.x)}</div>`:''}</div>`;
+    else fb=`<div class="fb bad"><div class="verdict">✗ ${c.given&&c.given!=='⏱ tijd op'&&Q.mode==='open'?'Helaas':c.given==='⏱ tijd op'?'Tijd op':'Niet goed'}</div>${Q.mode!=='mc'||true?`<div class="ans">${esc(q.a)}</div>`:''}${alts}${Q.mode==='open'&&c.given&&c.given!=='⏱ tijd op'?`<div class="small muted">Jouw antwoord: “${esc(c.given)}”</div>`:''}${q.x?`<div class="x">💡 ${esc(q.x)}</div>`:''}</div>`;
+    fb+=`<div class="qactions"><div style="display:flex;gap:6px;flex-wrap:wrap">${!c.ok&&c.undoable&&Q.mode==='open'&&c.given&&c.given!=='⏱ tijd op'?`<button class="btn ghost" data-act="override" title="Bijvoorbeeld een tikfout of andere schrijfwijze">Toch goed rekenen</button>`:''}<button class="btn ghost" data-act="flag" title="Vraag verbergen omdat hij niet klopt">⚑ Klopt niet</button></div><button class="btn primary big" data-act="next">${Q.i+1>=total?'Uitslag':'Volgende'} <span class="kbd" style="color:inherit;border-color:currentColor">⏎</span></button></div>`}
+  return`<div class="quiz">
+    <div class="qtop"><button class="btn ghost" data-act="stop" style="padding:8px 10px">✕ Stop</button><div class="progress"><div class="bar"><i style="width:${(Q.i+(c.done?1:0))/total*100}%"></i></div></div><span class="count">${Q.i+1}/${total}</span><span class="tag ok">${score} ✓</span></div>
+    <div class="card qcardbig">${+Q.cfg.timer&&!c.done?`<div class="timer"><i id="tbar" style="width:100%"></i></div>`:''}
+      <div class="qmeta"><span class="tag" style="background:color-mix(in srgb,${k.col} 18%,transparent);color:var(--text)">${k.i} ${k.n}</span>${q.s?`<span class="tag">${esc(q.s)}</span>`:''}${dtag(q.d||2)}${seen(q)?'':'<span class="tag mid">Nieuw</span>'}
+        <button class="btn ghost" data-act="fav" style="margin-left:auto;padding:4px 8px" title="Favoriet">${s.fav?'⭐':'☆'}</button></div>
+      <div class="qtext">${esc(q.q)}</div>
+      ${body}${fb}
+    </div>
+    ${Q.rounds?`<p class="tiny muted" style="text-align:center;margin-top:10px">${Q.title} · ronde ${ri+1}/${Q.rounds.length}</p>`:''}
+  </div>`}
+const pick=a=>a[Math.random()*a.length|0];
+
+function vResults(){const A=Q.answers,ok=A.filter(a=>a.ok).length,p=ok/A.length,by={},byD={1:{n:0,ok:0},2:{n:0,ok:0},3:{n:0,ok:0}};
+  for(const a of A){const q=BYID[a.id];if(!q)continue;const b=by[q.c]||(by[q.c]={n:0,ok:0});b.n++;if(a.ok)b.ok++;const e=byD[q.d||2];e.n++;if(a.ok)e.ok++}
+  const wrong=A.filter(a=>!a.ok).map(a=>BYID[a.id]).filter(Boolean);
+  const msg=p>=.9?'Fenomenaal! 🏆':p>=.75?'Sterk gespeeld! 🎉':p>=.55?'Netjes, er zit groei in 💪':'Elke fout is een les 📚';
+  return`<div class="quiz" style="max-width:820px">
+   <div class="card" style="text-align:center;padding:30px 20px"><div class="muted small">${esc(Q.title)}</div><div class="score-big" style="margin:8px 0;color:${accColor(p)}">${ok}/${A.length}</div><h2>${msg}</h2><p class="muted">${pct(p)} goed · ${Math.round((Date.now()-Q.start)/60000)||'<1'} min</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">${wrong.length?`<button class="btn primary" data-act="redoWrong">Fouten opnieuw (${wrong.length})</button>`:''}<button class="btn" data-act="again">Nog een ronde</button><button class="btn ghost" data-go="home">Naar overzicht</button></div></div>
+   <div class="grid g2 sec">
+    <div class="card"><h3 style="margin-bottom:8px">Per niveau</h3><div class="rows" style="margin-bottom:14px">${[1,2,3].filter(d=>byD[d].n).map(d=>`<div class="row">${dtag(d)}<div class="grow"><div class="bar" style="--cc:${accColor(byD[d].ok/byD[d].n)}"><i style="width:${byD[d].ok/byD[d].n*100}%"></i></div></div><span class="muted small">${byD[d].ok}/${byD[d].n}</span><span class="pct" style="color:${accColor(byD[d].ok/byD[d].n)}">${pct(byD[d].ok/byD[d].n)}</span></div>`).join('')}</div><h3 style="margin-bottom:8px">Per categorie</h3><div class="rows">${Object.entries(by).sort((a,b)=>b[1].ok/b[1].n-a[1].ok/a[1].n).map(([c,b])=>`<div class="row"><span>${CAT[c].i}</span><div class="grow ell">${CAT[c].n}</div><span class="muted small">${b.ok}/${b.n}</span><span class="pct" style="color:${accColor(b.ok/b.n)}">${pct(b.ok/b.n)}</span></div>`).join('')}</div></div>
+    <div class="card"><h3 style="margin-bottom:8px">Om te onthouden</h3>${wrong.length?`<div class="rows">${wrong.map(q=>`<div class="row" style="align-items:flex-start"><span>${CAT[q.c].i}</span><div class="grow"><div class="small">${esc(q.q)}</div><div style="font-weight:700">${esc(q.a)}</div>${q.x?`<div class="tiny muted">💡 ${esc(q.x)}</div>`:''}</div></div>`).join('')}</div>`:'<div class="empty">Alles goed. Niets te herhalen!</div>'}</div>
+   </div></div>`}
+
+function radarSVG(cs){const N=CATS.length,R=118,cx=180,cy=165,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N;return[cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]};
+  const poly=vals=>vals.map((v,i)=>pt(i,v).map(n=>n.toFixed(1)).join(',')).join(' ');
+  let g='';for(const r of[.25,.5,.75,1])g+=`<polygon points="${poly(CATS.map(()=>r))}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
+  CATS.forEach((c,i)=>{const[x,y]=pt(i,1);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border)"/>`;const[lx,ly]=pt(i,1.17);const anc=Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end';g+=`<text x="${lx}" y="${ly+4}" text-anchor="${anc}" font-size="10.5" fill="var(--muted)">${c.i} ${esc(c.s)}</text>`});
+  const acc=CATS.map(c=>cs[c.id].acc||0),mas=CATS.map(c=>cs[c.id].mastery);
+  g+=`<polygon points="${poly(mas)}" fill="color-mix(in srgb,var(--ok) 22%,transparent)" stroke="var(--ok)" stroke-width="1.5"/>`;
+  g+=`<polygon points="${poly(acc)}" fill="color-mix(in srgb,var(--accent) 22%,transparent)" stroke="var(--accent)" stroke-width="2"/>`;
+  acc.forEach((v,i)=>{if(cs[CATS[i].id].n){const[x,y]=pt(i,v);g+=`<circle cx="${x}" cy="${y}" r="3" fill="var(--accent)"><title>${CATS[i].n}: ${pct(v)} goed</title></circle>`}});
+  return`<svg viewBox="-45 0 450 330" role="img" aria-label="Radar van score per categorie">${g}</svg>`}
+function activitySVG(days=30){const W=600,H=170,pad=24,bw=(W-pad*2)/days;let max=1;const arr=[];
+  for(let i=days-1;i>=0;i--){const t=Date.now()-i*DAY;const d=S.days[dk(t)]||{n:0,ok:0};arr.push({t,...d});max=Math.max(max,d.n)}
+  let g=`<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="var(--border)"/>`;
+  arr.forEach((d,i)=>{const x=pad+i*bw+2,w=bw-4,hOk=(H-pad*2)*d.ok/max,hW=(H-pad*2)*(d.n-d.ok)/max;
+    g+=`<g><title>${new Date(d.t).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})}: ${d.n} vragen, ${d.n?pct(d.ok/d.n):'–'} goed</title><rect x="${x}" y="${H-pad-hOk}" width="${w}" height="${hOk}" rx="2" fill="var(--ok)"/><rect x="${x}" y="${H-pad-hOk-hW}" width="${w}" height="${hW}" rx="2" fill="var(--bad)" opacity=".75"/>${d.n===0?`<rect x="${x}" y="${H-pad-2}" width="${w}" height="2" fill="var(--border)"/>`:''}</g>`;
+    if(i%5===4||i===days-1)g+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${new Date(d.t).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}</text>`});
+  g+=`<text x="${pad}" y="14" font-size="10" fill="var(--muted)">max ${max}</text>`;
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Activiteit laatste 30 dagen">${g}</svg>`}
+let statSort='acc',openCat=null;
+function vStats(){const T=totals(),cs=catStats();
+  let rows=CATS.map(c=>cs[c.id]);
+  const sorters={name:(a,b)=>CAT[a.id].n.localeCompare(CAT[b.id].n),n:(a,b)=>b.n-a.n,acc:(a,b)=>(b.acc??-1)-(a.acc??-1),mastery:(a,b)=>b.mastery-a.mastery,form:(a,b)=>(recentForm(b.id)??-1)-(recentForm(a.id)??-1)};
+  rows.sort(sorters[statSort]);
+  const byD={1:{r:0,n:0},2:{r:0,n:0},3:{r:0,n:0}};for(const q of BANK){const s=st(q.id);if(byD[q.d]){byD[q.d].r+=s.r;byD[q.d].n+=s.r+s.w}}
+  const missed=BANK.filter(q=>st(q.id).w>0).sort((a,b)=>{const A=st(a.id),B=st(b.id);return(B.w-B.r*.5)-(A.w-A.r*.5)}).slice(0,12);
+  const modes={mc:{r:0,n:0},open:{r:0,n:0},flash:{r:0,n:0}};for(const l of S.log){if(modes[l.m]){modes[l.m].n++;modes[l.m].r+=l.ok}}
+  const sess=S.sessions.slice(-8).reverse();
+  if(!T.n)return`<div class="sec-h"><h2 style="font-size:24px">Inzicht</h2></div><div class="card empty" style="padding:40px">Nog geen gegevens. Speel een sessie en je ziet hier precies waar je sterk en zwak in bent.<br><br><button class="btn primary" data-act="qs" data-k="smart">Start een slimme mix</button></div>`;
+  const th=(k,l,cl='')=>`<th class="${cl}" data-act="sort" data-k="${k}">${l}${statSort===k?' ▾':''}</th>`;
+  return`<div class="sec-h"><h2 style="font-size:24px">Inzicht</h2><span class="small muted">${nf(T.n)} antwoorden · ${nf(T.seen)} unieke vragen gezien</span></div>
+  <div class="grid g2">
+    <div class="card chartbox"><div class="sec-h"><h3>Profiel per categorie</h3><div class="legend"><span><i style="background:var(--accent)"></i>% goed</span><span><i style="background:var(--ok)"></i>beheersing</span></div></div>${radarSVG(cs)}</div>
+    <div class="grid" style="align-content:start">
+      <div class="card chartbox"><div class="sec-h"><h3>Laatste 30 dagen</h3><div class="legend"><span><i style="background:var(--ok)"></i>goed</span><span><i style="background:var(--bad)"></i>fout</span></div></div>${activitySVG()}</div>
+      <div class="card"><h3 style="margin-bottom:10px">Per niveau & vraagvorm</h3>
+        <div class="rows">${[1,2,3].map(d=>{const b=byD[d],a=b.n?b.r/b.n:null;return`<div class="row"><span style="width:118px;white-space:nowrap">${dots(d)} <span class="small">${['','Makkelijk','Gemiddeld','Moeilijk'][d]}</span></span><div class="grow"><div class="bar" style="--cc:${accColor(a)}"><i style="width:${(a||0)*100}%"></i></div></div><span class="small muted">${nf(b.n)}</span><span class="pct" style="color:${accColor(a)}">${pct(a)}</span></div>`}).join('')}
+        ${Object.entries(modes).filter(([,m])=>m.n).map(([k,m])=>`<div class="row"><span style="width:118px" class="small">${{mc:'Meerkeuze',open:'Open',flash:'Flitskaart'}[k]}</span><div class="grow"><div class="bar" style="--cc:${accColor(m.r/m.n)}"><i style="width:${m.r/m.n*100}%"></i></div></div><span class="small muted">${nf(m.n)}</span><span class="pct" style="color:${accColor(m.r/m.n)}">${pct(m.r/m.n)}</span></div>`).join('')}</div></div>
+    </div>
+  </div>
+  <div class="card sec" style="overflow-x:auto"><div class="sec-h"><h3>Alle categorieën</h3><span class="tiny muted">Klik op een rij voor de onderwerpen · klik op een kolom om te sorteren</span></div>
+   <table class="t"><thead><tr>${th('name','Categorie')}${th('n','Antw.','num')}${th('acc','% goed','num')}<th class="hide-m"></th>${th('form','Vorm (30)','num hide-m')}<th class="num hide-m" title="% goed bij makkelijke vragen">🟢</th><th class="num hide-m" title="% goed bij gemiddelde vragen">🟠</th><th class="num hide-m" title="% goed bij moeilijke vragen">🔴</th>${th('mastery','Beheerst','num')}<th class="num hide-m">Gezien</th><th></th></tr></thead><tbody>
+   ${rows.map(c=>{const k=CAT[c.id],f=recentForm(c.id);let h=`<tr data-act="opencat" data-c="${c.id}" style="cursor:pointer"><td><span style="margin-right:6px">${k.i}</span><b>${k.n}</b></td><td class="num">${nf(c.n)}</td><td class="num" style="color:${accColor(c.acc)};font-weight:700">${pct(c.acc)}</td><td class="hide-m"><span class="minibar"><span class="bar" style="--cc:${accColor(c.acc)};display:block"><i style="width:${(c.acc||0)*100}%"></i></span></span></td><td class="num hide-m">${f==null?'–':pct(f)}${f!=null&&c.acc!=null&&c.n>=20?(f>c.acc+.05?' <span style="color:var(--ok)">▲</span>':f<c.acc-.05?' <span style="color:var(--bad)">▼</span>':''):''}</td>${[1,2,3].map(d=>{const b=c.byD[d];return`<td class="num hide-m small" style="color:${b.n?accColor(b.acc):'var(--muted)'}" title="${b.n} antwoorden">${pct(b.acc)}</td>`}).join('')}<td class="num">${Math.round(c.mastery*100)}%</td><td class="num hide-m muted">${c.seen}/${c.total}</td><td>${level(c)}</td></tr>`;
+     if(openCat===c.id)h+=Object.values(c.subs).sort((a,b)=>(a.acc??2)-(b.acc??2)).map(s=>`<tr class="sub"><td style="padding-left:34px">${esc(s.name)}</td><td class="num">${s.n}</td><td class="num" style="color:${accColor(s.acc)}">${pct(s.acc)}</td><td class="hide-m"></td><td class="hide-m"></td><td class="hide-m"></td><td class="hide-m"></td><td class="hide-m"></td><td></td><td class="num hide-m">${s.seen}/${s.total}</td><td><button class="link" data-act="subq" data-c="${c.id}" data-s="${esc(s.name)}">Oefen</button></td></tr>`).join('');
+     return h}).join('')}</tbody></table></div>
+  <div class="grid g2 sec">
+    <div class="card"><h3 style="margin-bottom:8px">Vaakst fout</h3>${missed.length?`<div class="rows">${missed.map(q=>{const s=st(q.id);return`<div class="row" style="align-items:flex-start"><span>${CAT[q.c].i}</span><div class="grow"><div class="small">${esc(q.q)}</div><b>${esc(q.a)}</b></div><span class="tag bad">${s.w}× fout</span></div>`}).join('')}</div><button class="btn sec" style="margin-top:12px" data-act="qs" data-k="wrong">Oefen je fouten</button>`:'<div class="empty">Nog geen foute antwoorden.</div>'}</div>
+    <div class="card"><h3 style="margin-bottom:8px">Recente sessies</h3>${sess.length?`<div class="rows">${sess.map(x=>`<div class="row"><div class="grow"><div style="font-weight:600">${esc(x.title)} <span class="muted small">· ${{mc:'meerkeuze',open:'open',flash:'flitskaart'}[x.mode]||''}</span></div><div class="tiny muted">${new Date(x.t).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${(x.cats||[]).map(c=>CAT[c]?.i||'').join(' ')}</div></div><span class="muted small">${x.ok}/${x.n}</span><span class="pct" style="color:${accColor(x.ok/x.n)}">${pct(x.ok/x.n)}</span></div>`).join('')}</div>`:'<div class="empty">Nog geen sessies afgerond.</div>'}</div>
+  </div>`}
+
+let B={q:'',c:'all',f:'all',d:'all',lim:60};
+function bankList(){const now=Date.now(),s=norm(B.q);return BANK.filter(q=>{const t=st(q.id);
+  if(B.c!=='all'&&q.c!==B.c)return false;
+  if(B.d!=='all'&&(q.d||2)!=+B.d)return false;
+  switch(B.f){case'new':if(t.r+t.w>0||t.hidden)return false;break;case'learned':if(t.box<3||t.hidden)return false;break;case'hard':if(!(t.w>0&&t.box<3)||t.hidden)return false;break;case'fav':if(!t.fav)return false;break;case'hidden':if(!t.hidden)return false;break;case'custom':if(!q.id.startsWith('u_'))return false;break;default:if(t.hidden)return false}
+  if(s&&!norm(q.q+' '+q.a+' '+(q.s||'')).includes(s))return false;return true})}
+function vBank(){const list=bankList();return`<div class="sec-h"><h2 style="font-size:24px">Vragenbank</h2><span class="small muted">${nf(BANK.length)} vragen</span></div>
+  <div class="card">
+    <div class="filters"><input id="bq" placeholder="Zoek in vragen en antwoorden…" value="${esc(B.q)}"><select id="bc"><option value="all">Alle categorieën</option>${CATS.map(c=>`<option value="${c.id}" ${B.c===c.id?'selected':''}>${c.i} ${c.n}</option>`).join('')}</select>
+    <select id="bd">${[['all','Alle niveaus'],['1','🟢 Makkelijk'],['2','🟠 Gemiddeld'],['3','🔴 Moeilijk']].map(([v,l])=>`<option value="${v}" ${B.d===v?'selected':''}>${l}</option>`).join('')}</select>
+    <select id="bf">${[['all','Alle'],['new','Nog niet gezien'],['hard','Moeite mee'],['learned','Geleerd'],['fav','⭐ Favorieten'],['custom','Eigen vragen'],['hidden','⚑ Verborgen']].map(([v,l])=>`<option value="${v}" ${B.f===v?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="small muted" style="margin-bottom:6px">${nf(list.length)} resultaten · klik op een vraag voor het antwoord ${list.length?`· <button class="link" data-act="bankPractice">Oefen deze selectie</button>`:''}</div>
+    <div id="blist">${list.slice(0,B.lim).map(q=>{const t=st(q.id);return`<details class="qi"><summary><span>${CAT[q.c].i}</span><span style="flex:1">${esc(q.q)}</span>${dtag(q.d||2)}</summary><div class="qa"><div class="a">${esc(q.a)}</div>${(q.alt||[]).length?`<div class="tiny muted">Ook goed: ${q.alt.map(esc).join(', ')}</div>`:''}${q.x?`<div class="small muted">💡 ${esc(q.x)}</div>`:''}
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px" class="tiny muted"><span>${esc(q.s||'')}</span>${boxv(t.box)}<span>${t.r}× goed · ${t.w}× fout</span>
+      <button class="link" data-act="bfav" data-id="${q.id}">${t.fav?'⭐ Favoriet':'☆ Favoriet'}</button><button class="link" data-act="bhide" data-id="${q.id}">${t.hidden?'Terugzetten':'⚑ Verbergen'}</button>${q.id.startsWith('u_')?`<button class="link" style="color:var(--bad)" data-act="bdel" data-id="${q.id}">Verwijderen</button>`:''}</div></div></details>`}).join('')}
+    ${list.length>B.lim?`<div style="text-align:center;margin-top:12px"><button class="btn" data-act="more">Toon meer (${nf(list.length-B.lim)})</button></div>`:''}${!list.length?'<div class="empty">Geen vragen gevonden.</div>':''}</div>
+  </div>
+  <div class="card sec"><h3>Eigen vraag toevoegen</h3><p class="small muted" style="margin:4px 0 12px">Hoorde je op de pubquiz een vraag die je niet wist? Zet hem erin, dan komt hij vanzelf terug tot je hem kent.</p>
+   <form class="form" data-form="add">
+    <label>Categorie<select name="c">${CATS.map(c=>`<option value="${c.id}">${c.i} ${c.n}</option>`).join('')}</select></label>
+    <label>Onderwerp (optioneel)<input name="s" placeholder="bv. Eigen vragen"></label>
+    <label class="full">Vraag<input name="q" required placeholder="Wat is de hoofdstad van…"></label>
+    <label>Antwoord<input name="a" required></label>
+    <label>Ook goed (komma-gescheiden)<input name="alt"></label>
+    <label class="full">Foute opties voor meerkeuze (komma-gescheiden, optioneel)<input name="w" placeholder="Leeg laten = de app kiest zelf"></label>
+    <label class="full">Weetje (optioneel)<input name="x"></label>
+    <label>Moeilijkheid<select name="d"><option value="1">Makkelijk</option><option value="2" selected>Gemiddeld</option><option value="3">Moeilijk</option></select></label>
+    <div style="display:flex;align-items:flex-end"><button class="btn primary">Toevoegen</button></div>
+   </form></div>`}
+
+function vSettings(){const s=S.settings,T=totals();return`<div class="sec-h"><h2 style="font-size:24px">Instellingen</h2></div>
+  <div class="card"><div class="field"><label>Dagdoel (vragen per dag)</label><div class="seg">${[10,25,50,100].map(v=>`<button class="${s.goal===v?'on':''}" data-act="set" data-k="goal" data-v="${v}">${v}</button>`).join('')}</div></div>
+  <div class="field"><label>Vraagvorm bij pubquiz-avond</label><div class="seg">${[['open','Open antwoord'],['mc','Meerkeuze'],['flash','Flitskaart']].map(([v,l])=>`<button class="${s.pqMode===v?'on':''}" data-act="set" data-k="pqMode" data-v="${v}">${l}</button>`).join('')}</div></div>
+  <div class="field"><label>Thema</label><div class="seg">${[['auto','Automatisch'],['light','Licht'],['dark','Donker']].map(([v,l])=>`<button class="${(S.theme||'auto')===v?'on':''}" data-act="theme" data-v="${v}">${l}</button>`).join('')}</div></div></div>
+  <div class="card sec"><h3>Opslag & back-up</h3><p style="margin:6px 0">${syncPill()}</p><p class="small muted" style="margin:4px 0 12px">${SY.db?`Je voortgang (${nf(T.n)} antwoorden, ${S.custom.length} eigen vragen) wordt op je account bewaard en loopt gelijk op al je apparaten waar je deze pagina opent.`:`Je voortgang staat in deze browser (${nf(T.n)} antwoorden, ${S.custom.length} eigen vragen). Maak af en toe een back-up, of zet hem over naar een ander apparaat.`}</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="export">⬇︎ Back-up downloaden</button><label class="btn">⬆︎ Back-up terugzetten<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="btn ghost" style="color:var(--bad)" data-act="reset">Alle voortgang wissen</button></div></div>
+  ${window.PWA?`<div class="card sec small muted"><h3 style="color:var(--text);margin-bottom:6px">App op je beginscherm</h3>${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'Je gebruikt de app vanaf je beginscherm. Hij werkt ook zonder internet.':'<b>iPhone:</b> open deze pagina in Safari, tik op het deel-icoon (vierkant met pijl) en kies <b>Zet op beginscherm</b>.<br><b>Android:</b> open in Chrome, tik op ⋮ en kies <b>App installeren</b>.<br><b>Mac/pc:</b> in Chrome of Edge staat rechts in de adresbalk een installeer-icoon.'}<br><br>Je voortgang wordt bewaard op het apparaat waarop je oefent. Wil je hem overzetten naar een ander apparaat, gebruik dan de back-up hierboven.</div>`:''}
+  <div class="card sec small muted"><h3 style="color:var(--text);margin-bottom:6px">Hoe werkt het leren?</h3>
+   Elke vraag heeft een leerniveau van 0 tot 5. Goed beantwoord → een niveau hoger en de vraag komt pas later terug (1, 3, 7, 16 en daarna 35 dagen). Fout → terug naar 0 en hij komt dezelfde dag nog terug. Een vraag die je de eerste keer meteen goed hebt, start op niveau 2. Vanaf niveau 3 telt een vraag als <b>geleerd</b>; <b>beheersing</b> is het gemiddelde niveau over alle vragen van een categorie.
+   <br><br>Bij open antwoorden worden kleine tikfouten, hoofdletters, accenten en lidwoorden genegeerd, en bij namen is de achternaam genoeg. Rekent hij je onterecht fout, klik dan op <b>Toch goed rekenen</b>. Klopt een vraag niet? Gebruik <b>⚑ Klopt niet</b>, dan wordt hij verborgen (terug te zetten via Vragen → Verborgen).</div>`}
+
+/* ============ EVENTS ============ */
+function applyTheme(){const t=S.theme;if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(view==='quiz'&&Q&&Q.answers.length){const to=g.dataset.go;ask('Sessie stoppen? Je antwoorden tot nu toe zijn bewaard.','Stoppen').then(y=>{if(y)go(to)});return}go(g.dataset.go);return}
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,d=el.dataset;
+  switch(a){
+   case'qs':{const over={sel:d.k,cats:allCats()};if(d.k==='due')over.count=50;if(d.k==='wrong'){over.count=S.settings.count}startQuiz(cfgFromSettings(over),{title:{smart:'Slimme mix',weak:'Zwakke plekken',due:'Herhaling',wrong:'Fouten oefenen'}[d.k]});break}
+   case'pubquiz':startPubquiz();break;
+   case'lvl':startQuiz(cfgFromSettings({cats:allCats(),diff:+d.d,sel:'smart'}),{title:DN[+d.d]+'e ronde'});break;
+   case'catq':startQuiz(cfgFromSettings({cats:[d.c],sel:'smart',diff:'all'}),{title:CAT[d.c].n});break;
+   case'weakcat':startQuiz(cfgFromSettings({cats:[d.c],sel:'weak',diff:'all',count:15}),{title:CAT[d.c].n+' trainen'});break;
+   case'subq':{const list=shuffle(BANK.filter(q=>q.c===d.c&&(q.s||'Overig')===d.s&&!st(q.id).hidden)).slice(0,20);startQuiz(cfgFromSettings({cats:[d.c]}),{list,title:d.s});break}
+   case'set':{let v=d.v;if(['count','goal','timer'].includes(d.k)&&v!=='all')v=+v;if(d.k==='diff'&&v!=='all')v=+v;S.settings[d.k]=v;S.cu=Date.now();save();render();break}
+   case'tcat':{const s=S.settings;const cur=s.cats.slice();const i=cur.indexOf(d.c);if(i>=0)cur.splice(i,1);else cur.push(d.c);s.cats=cur;S.cu=Date.now();save();render();break}
+   case'cats':{const cs=catStats();let v=[];if(d.v==='all')v=allCats();else if(d.v==='weak')v=CATS.map(c=>cs[c.id]).sort((a,b)=>a.sm-b.sm).slice(0,3).map(c=>c.id);else if(d.v==='unseen')v=CATS.map(c=>cs[c.id]).sort((a,b)=>a.seen/a.total-b.seen/b.total).slice(0,3).map(c=>c.id);S.settings.cats=v;S.cu=Date.now();save();render();break}
+   case'start':startQuiz(cfgFromSettings(),{title:'Eigen sessie'});break;
+   case'mc':{const i=+d.i,o=Q.cur.opts[i];submit(norm(o)===norm(Q.cur.q.a),o,i);break}
+   case'skip':submit(false,'');break;
+   case'reveal':Q.cur.revealed=true;stopTimer();render();break;
+   case'fc':submit(d.v==='1',d.v==='1'?'wist ik':'');break;
+   case'next':next();break;
+   case'override':overrideOk();break;
+   case'beginRound':Q.phase='q';startTimer();render();break;
+   case'stop':if(!Q.answers.length)finish();else ask('Sessie stoppen en uitslag bekijken?','Stoppen').then(y=>{if(y)finish()});break;
+   case'fav':{const s=stm(Q.cur.q.id);s.fav=!s.fav;touchQ(Q.cur.q.id);save();render();break}
+   case'flag':{const s=stm(Q.cur.q.id);s.hidden=true;touchQ(Q.cur.q.id);save();toast('Vraag verborgen. Terug te zetten via Vragen → Verborgen.');next();break}
+   case'redoWrong':{const list=Q.answers.filter(a=>!a.ok).map(a=>BYID[a.id]).filter(Boolean);startQuiz(Object.assign({},Q.cfg),{list:shuffle(list),title:'Fouten opnieuw'});break}
+   case'again':{if(Q.rounds)startPubquiz();else startQuiz(Object.assign({},Q.cfg),{title:Q.title});break}
+   case'sort':statSort=d.k;render();break;
+   case'opencat':if(e.target.closest('button'))break;openCat=openCat===d.c?null:d.c;render();break;
+   case'more':B.lim+=100;render();break;
+   case'bfav':{const s=stm(d.id);s.fav=!s.fav;touchQ(d.id);save();rerenderBank();break}
+   case'bhide':{const s=stm(d.id);s.hidden=!s.hidden;touchQ(d.id);save();rerenderBank();break}
+   case'bdel':{const id=d.id;ask('Deze eigen vraag verwijderen?','Verwijderen',true).then(y=>{if(!y)return;S.custom=S.custom.filter(q=>q.id!==id);(S.delCustom=S.delCustom||[]).push(id);delete S.q[id];SY.dirty.add('core');save();buildBank();render()});break}
+   case'bankPractice':{const list=shuffle(bankList().filter(q=>!st(q.id).hidden)).slice(0,50);startQuiz(cfgFromSettings(),{list,title:'Selectie uit vragenbank'});break}
+   case'theme':S.theme=d.v==='auto'?null:d.v;S.cu=Date.now();save();applyTheme();render();break;
+   case'export':{if(SY.dl){SY.dl.save({filename:'pubquiz-trainer-backup-'+dk()+'.json',data:JSON.stringify(S)}).then(()=>toast('Back-up opgeslagen'),()=>toast('Back-up niet opgeslagen'));break}const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='pubquiz-trainer-backup-'+dk()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);break}
+   case'reset':ask('Weet je het zeker? Al je voortgang en eigen vragen worden gewist, ook op je andere apparaten. Dit kan niet ongedaan worden.','Alles wissen',true).then(y=>{if(!y)return;S=blank();S.resetAt=Date.now();S.cu=S.resetAt;markAll();save();buildBank();applyTheme();go('home');toast('Alles gewist')});break;
+  }});
+function rerenderBank(){const open=[...document.querySelectorAll('details.qi')].map((d,i)=>d.open?i:-1).filter(i=>i>=0);render();const ds=document.querySelectorAll('details.qi');open.forEach(i=>{if(ds[i])ds[i].open=true})}
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.form==='open'){e.preventDefault();const g=document.getElementById('openIn').value.trim();if(!g){submit(false,'');return}submit(checkOpen(g,Q.cur.q),g)}
+  else if(f.dataset.form==='add'){e.preventDefault();const fd=new FormData(f);const list=k=>String(fd.get(k)||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const q={id:'u_'+Date.now().toString(36),c:fd.get('c'),s:String(fd.get('s')||'').trim()||'Eigen vragen',d:+fd.get('d'),q:String(fd.get('q')).trim(),a:String(fd.get('a')).trim(),alt:list('alt'),w:list('w').slice(0,3),x:String(fd.get('x')||'').trim()};
+    if(!q.q||!q.a)return;S.custom.push(q);SY.dirty.add('core');save();buildBank();toast('Vraag toegevoegd');f.reset()}});
+document.addEventListener('input',e=>{if(e.target.id==='bq'){B.q=e.target.value;B.lim=60;const pos=e.target.selectionStart;render();const i=document.getElementById('bq');i.focus();i.setSelectionRange(pos,pos)}});
+document.addEventListener('change',e=>{if(e.target.id==='bc'){B.c=e.target.value;B.lim=60;render()}else if(e.target.id==='bf'){B.f=e.target.value;B.lim=60;render()}else if(e.target.id==='bd'){B.d=e.target.value;B.lim=60;render()}
+  else if(e.target.id==='imp'){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.q)throw 0;ask('Huidige voortgang vervangen door deze back-up?','Vervangen').then(y=>{if(!y)return;const b=blank();S=Object.assign(b,o,{settings:Object.assign(b.settings,o.settings||{})});const now=Date.now();S.resetAt=now;S.cu=now;for(const k in S.q)S.q[k].mt=now;markAll();save();buildBank();applyTheme();go('home');toast('Back-up teruggezet')})}catch(err){toast('Dit is geen geldig back-upbestand')}};r.readAsText(file)}});
+document.addEventListener('keydown',e=>{if(view!=='quiz'||!Q)return;const c=Q.cur,inInput=e.target.tagName==='INPUT';
+  if(Q.phase==='round'){if(e.key==='Enter'){e.preventDefault();Q.phase='q';startTimer();render()}return}
+  if(c.done){if(e.key==='Enter'||(e.key===' '&&!inInput)){e.preventDefault();next()}return}
+  if(Q.mode==='mc'&&/^[1-4]$/.test(e.key)){const i=+e.key-1;if(c.opts[i]!=null)submit(norm(c.opts[i])===norm(c.q.a),c.opts[i],i)}
+  else if(Q.mode==='open'&&e.key==='Escape'){submit(false,'')}
+  else if(Q.mode==='flash'){if(!c.revealed&&(e.key===' '||e.key==='Enter')){e.preventDefault();c.revealed=true;stopTimer();render()}else if(c.revealed&&(e.key==='1'||e.key.toLowerCase()==='j'))submit(true,'wist ik');else if(c.revealed&&(e.key==='2'||e.key.toLowerCase()==='n'))submit(false,'')}});
+window.addEventListener('beforeunload',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+
+/* ============ SYNC MET ACCOUNT (alleen in de online versie) ============ */
+var SY={db:null,uid:null,dl:null,status:'local',dirty:new Set(),timer:null,busy:false,lastPull:0};
+const catOfId=id=>BYID[id]?.c||(CAT[id.split('_')[0]]?id.split('_')[0]:'eigen');
+function markQ(id){SY.dirty.add('q_'+catOfId(id))}
+function touchQ(id){stm(id).mt=Date.now();markQ(id)}
+function markAll(){SY.dirty.add('core');SY.dirty.add('log');for(const c of CATS)SY.dirty.add('q_'+c.id);SY.dirty.add('q_eigen')}
+function syncSoon(){if(!SY.db)return;SY.dirty.add('core');SY.dirty.add('log');clearTimeout(SY.timer);SY.timer=setTimeout(pushSync,2500)}
+function docBody(k){if(k==='core')return{v:1,settings:S.settings,theme:S.theme??null,days:S.days,sessions:S.sessions.slice(-150),custom:S.custom,delCustom:(S.delCustom||[]).slice(-500),cu:S.cu||0,resetAt:S.resetAt||0};
+  if(k==='log')return{l:S.log.slice(-1500).map(x=>[Math.round(x.t/1000),x.id,x.c,x.ok,(x.m||'mc')[0]])};
+  const cat=k.slice(2),q={};for(const id in S.q)if(catOfId(id)===cat)q[id]=S.q[id];return{q}}
+function setSync(st){SY.status=st;const el=document.getElementById('syncPill');if(el)el.outerHTML=syncPill()}
+function syncPill(){const m={local:['','Alleen op dit apparaat'],ok:['ok','Bewaard op je account'],busy:['busy','Bezig met opslaan…'],err:['err','Opslaan op je account lukt nu niet']}[SY.status];return`<span class="sync ${m[0]}" id="syncPill"><i></i>${m[1]}</span>`}
+async function pushSync(){if(!SY.db||SY.busy)return;if(!SY.dirty.size){setSync('ok');return}SY.busy=true;setSync('busy');
+  try{while(SY.dirty.size){const k=SY.dirty.values().next().value;SY.dirty.delete(k);await SY.db.doc('data/users/'+SY.uid+'/'+k).set(docBody(k))}setSync('ok')}
+  catch(e){setSync('err');if(e&&e.code==='unavailable'){markAll();setTimeout(pushSync,8000)}}
+  finally{SY.busy=false}}
+function mergeRemote(R){const core=R.core||{};let remoteNewer=false;
+  if((core.resetAt||0)>(S.resetAt||0)){const keep={settings:S.settings,theme:S.theme};S=Object.assign(blank(),keep);S.resetAt=core.resetAt;remoteNewer=true}
+  else if((S.resetAt||0)>(core.resetAt||0)&&R.has)markAll();
+  // vraagstatus: nieuwste wijziging wint
+  const seenIds=new Set();
+  for(const k in R.qs){const rq=R.qs[k]||{};for(const id in rq){seenIds.add(id);const rs=rq[id],ls=S.q[id];if(!ls||(rs.mt||rs.last||0)>(ls.mt||ls.last||0)){if((rs.mt||0)>=(S.resetAt||0))S.q[id]=Object.assign({},rs)}else if((ls.mt||ls.last||0)>(rs.mt||rs.last||0))markQ(id)}}
+  for(const id in S.q)if(!seenIds.has(id))markQ(id);
+  // dagen: hoogste telling per dag
+  for(const d in (core.days||{})){const r=core.days[d],l=S.days[d];if(!l||r.n>l.n)S.days[d]={n:r.n,ok:r.ok};else if(l.n>r.n)SY.dirty.add('core')}
+  // sessies & eigen vragen samenvoegen
+  const st=new Set(S.sessions.map(x=>x.t));for(const x of (core.sessions||[]))if(!st.has(x.t))S.sessions.push(x);S.sessions.sort((a,b)=>a.t-b.t);
+  const del=new Set([...(S.delCustom||[]),...(core.delCustom||[])]);S.delCustom=[...del];
+  const cid=new Set(S.custom.map(q=>q.id));for(const q of (core.custom||[]))if(!cid.has(q.id))S.custom.push(q);S.custom=S.custom.filter(q=>!del.has(q.id));
+  if((core.cu||0)>(S.cu||0)){S.settings=Object.assign(blank().settings,core.settings||{});S.theme=core.theme??null;S.cu=core.cu}
+  // log samenvoegen
+  if(R.log&&R.log.l){const key=x=>Math.round(x.t/1000)+'|'+x.id;const have=new Set(S.log.map(key));for(const [t,id,c,ok,m] of R.log.l){const x={t:t*1000,id,c,ok,m:{m:'mc',o:'open',f:'flash'}[m]||'mc'};if(x.t>=(S.resetAt||0)&&!have.has(key(x)))S.log.push(x)}S.log.sort((a,b)=>a.t-b.t);if(S.log.length>30000)S.log.splice(0,S.log.length-30000)}
+  if(!R.has)markAll();
+  return remoteNewer}
+async function pullSync(){if(!SY.db)return;SY.lastPull=Date.now();const base='data/users/'+SY.uid+'/';
+  try{const keys=['core','log',...CATS.map(c=>'q_'+c.id),'q_eigen'];const snaps=await Promise.all(keys.map(k=>SY.db.doc(base+k).get()));
+    const R={qs:{},has:false};snaps.forEach((sn,i)=>{if(!sn.exists)return;R.has=true;const k=keys[i],d=sn.data();if(k==='core')R.core=d;else if(k==='log')R.log=d;else R.qs[k]=d.q||{}});
+    mergeRemote(R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}buildBank();applyTheme();if(view!=='quiz')render();
+    if(SY.dirty.size){clearTimeout(SY.timer);SY.timer=setTimeout(pushSync,1000)}else setSync('ok')}
+  catch(e){setSync('err')}}
+async function initSync(){const c=window.claude;if(!c||typeof c.use!=='function')return;
+  try{const [db,user,dl]=await Promise.all([c.use('db'),c.use('user'),c.use('downloads').catch(()=>null)]);SY.dl=dl||null;
+    const uid=user?await user.id():null;if(!db||!uid)return;SY.db=db;SY.uid=uid;setSync('busy');await pullSync()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.db&&Date.now()-SY.lastPull>30000&&view!=='quiz')pullSync();if(document.visibilityState==='hidden'&&SY.db&&SY.dirty.size)pushSync()});
+
+/* ============ START ============ */
+async function boot(){applyTheme();
+  if(!RAW.length){document.getElementById('main').innerHTML='<div class="loading">Vragen laden…</div>';
+    try{const r=await fetch('questions.json');RAW=await r.json()}catch(e){document.getElementById('main').innerHTML='<div class="loading">De vragen konden niet geladen worden. Herlaad de pagina.</div>';return}}
+  buildBank();render();initSync()}
+boot();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
